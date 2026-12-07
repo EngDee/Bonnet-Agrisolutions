@@ -23,3 +23,7 @@ This is a static site with no build step. Open `index.html` in a modern browser,
 
 Product photography is currently loaded from Unsplash. Replace it with business-approved, optimized images for production.
 
+## Collaboration
+
+Use the shared workflow in [COLLABORATION.md](COLLABORATION.md) when Grok, Lovable, Claude, Gemini, or another contributor proposes changes. Keep contributions in this repository and review the complete shopping journey before integrating them.
+
