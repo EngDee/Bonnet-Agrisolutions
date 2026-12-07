@@ -4,13 +4,7 @@ A responsive storefront preview for Bonnet Agrisolutions Limited, focused on agr
 
 ## Preview locally
 
-This is a static site with no build step. From this directory, run a local web server, for example:
-
-```powershell
-python -m http.server 4173
-```
-
-Then open `http://localhost:4173`.
+This is a static site with no build step. Open `index.html` in a modern browser, or serve this directory with your preferred local web server.
 
 ## Current storefront features
 
