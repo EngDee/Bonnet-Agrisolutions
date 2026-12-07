@@ -12,6 +12,11 @@ const products = [
 const grid = document.querySelector('#product-grid');
 const filterButtons = [...document.querySelectorAll('.filter-tab')];
 const searchInput = document.querySelector('#search-input');
+const searchResults = document.createElement('div');
+searchResults.className = 'search-results';
+searchResults.id = 'search-results';
+searchResults.setAttribute('aria-live', 'polite');
+document.querySelector('.search-panel').append(searchResults);
 const basketOverlay = document.querySelector('.basket-overlay');
 const searchOverlay = document.querySelector('.search-overlay');
 const toast = document.querySelector('.toast');
@@ -55,6 +60,16 @@ function renderProducts() {
   });
   if (sort === 'name') filtered = filtered.toSorted((a, b) => a.name.localeCompare(b.name));
   grid.innerHTML = filtered.length ? filtered.map(productCard).join('') : '<div class="empty-products">No products match that search. Try another term or <a href="#contact">ask our team</a>.</div>';
+}
+
+function renderSearchResults() {
+  const query = searchInput.value.trim().toLowerCase();
+  if (!query) {
+    searchResults.innerHTML = '<div class="search-empty">Browse AI & breeding, genetics, veterinary and dairy farm supplies.</div>';
+    return;
+  }
+  const matches = products.filter(product => `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(query));
+  searchResults.innerHTML = matches.length ? matches.map(product => `<button class="search-result" data-search-product="${product.id}"><span><strong>${product.name}</strong><small>${product.category} · pricing on request</small></span><span aria-hidden="true">→</span></button>`).join('') : '<div class="search-empty">No matching products. Try another term or contact our team.</div>';
 }
 
 function renderBasket() {
@@ -105,7 +120,7 @@ grid.addEventListener('click', event => {
 
 document.querySelector('.cart-button').addEventListener('click', () => { renderBasket(); openOverlay(basketOverlay); });
 document.querySelector('.basket-close').addEventListener('click', () => closeOverlay(basketOverlay));
-document.querySelector('.search-open').addEventListener('click', () => { openOverlay(searchOverlay); searchInput.focus(); });
+document.querySelector('.search-open').addEventListener('click', () => { renderSearchResults(); openOverlay(searchOverlay); searchInput.focus(); });
 document.querySelector('.search-close').addEventListener('click', () => closeOverlay(searchOverlay));
 document.querySelector('.continue-shopping').addEventListener('click', () => closeOverlay(basketOverlay));
 
@@ -114,6 +129,20 @@ searchInput.addEventListener('input', () => {
   selectedCategory = 'All';
   filterButtons.forEach(button => button.classList.toggle('selected', button.dataset.filter === 'All'));
   renderProducts();
+  renderSearchResults();
+});
+
+searchResults.addEventListener('click', event => {
+  const result = event.target.closest('[data-search-product]');
+  if (!result) return;
+  const product = products.find(item => item.id === result.dataset.searchProduct);
+  selectedCategory = product.category;
+  searchTerm = product.name;
+  searchInput.value = product.name;
+  filterButtons.forEach(button => button.classList.toggle('selected', button.dataset.filter === selectedCategory));
+  renderProducts();
+  closeOverlay(searchOverlay);
+  document.querySelector('#shop').scrollIntoView({ behavior: 'smooth' });
 });
 
 document.querySelector('.basket-items').addEventListener('click', event => {
@@ -164,4 +193,5 @@ basketOverlay.addEventListener('click', event => { if (event.target === basketOv
 document.querySelector('#year').textContent = new Date().getFullYear();
 renderProducts();
 renderBasket();
+renderSearchResults();
 
