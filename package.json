@@ -1,0 +1,14 @@
+{
+  "name": "bonnet-agrisolutions-limited",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript storefront for Bonnet Agrisolutions Limited",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "check": "tsc --project tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
+
