@@ -2,9 +2,16 @@
 
 A responsive storefront preview for Bonnet Agrisolutions Limited, focused on agricultural, breeding, veterinary and dairy farm supplies in Kenya.
 
-## Preview locally
+## Develop locally
 
-This is a static site with no build step. Open `index.html` in a modern browser, or serve this directory with your preferred local web server.
+The storefront is written in TypeScript and served as a static site. Install the pinned development tools and compile the browser script:
+
+```sh
+npm ci
+npm run build
+```
+
+Then open `index.html` or serve the project directory with a local web server. The checked-in `app.js` is the compiled browser build, so the storefront still works without a build step after cloning.
 
 ## Current storefront features
 
@@ -22,6 +29,12 @@ This is a static site with no build step. Open `index.html` in a modern browser,
 - Configure real prices, inventory, checkout and payment only after the business supplies the required information.
 
 Product photography is currently loaded from Unsplash. Replace it with business-approved, optimized images for production.
+
+## TypeScript source
+
+- `src/catalog.ts` contains the typed product catalogue and shared helpers.
+- `src/app.ts` contains typed storefront interactions.
+- `catalog.js` and `app.js` are generated browser scripts; rebuild them with `npm run build`.
 
 ## Collaboration
 
