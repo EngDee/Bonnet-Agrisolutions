@@ -11,8 +11,16 @@ namespace BonnetCms {
     announcement: string;
     heroHeadline: string;
     heroDescription: string;
+    shopIntro: string;
+    solutionsIntro: string;
+    aiBreedingDescription: string;
+    geneticsDescription: string;
+    veterinaryDescription: string;
+    dairyDescription: string;
     aboutStory: string;
     deliveryDescription: string;
+    contactIntro: string;
+    supportIntro: string;
   }
 
   export interface ProductRecord extends BonnetStore.Product {
@@ -49,8 +57,16 @@ namespace BonnetCms {
     announcement: 'Supporting productive farms across Kenya',
     heroHeadline: 'Better tools. Stronger farms.',
     heroDescription: 'Practical agricultural, dairy and veterinary solutions to help your farm move forward.',
+    shopIntro: 'Browse farm supplies by category. Product prices and availability are confirmed by our team.',
+    solutionsIntro: 'Explore breeding, animal health and dairy care supplies for the work you do every day.',
+    aiBreedingDescription: 'Equipment, storage tanks and accessories for artificial insemination work.',
+    geneticsDescription: 'Conventional and sexed semen options for your breeding plans.',
+    veterinaryDescription: 'Practical veterinary tools and animal health supplies for farm routines.',
+    dairyDescription: 'Udder care, hygiene and farm management supplies for dairy operations.',
     aboutStory: 'Good farming takes knowledge, care and the right equipment. Bonnet Agrisolutions Limited brings together practical products for breeding, animal health and dairy care — so you can focus on building a healthier, more productive farm.',
-    deliveryDescription: 'Tell us what you are looking for and where you farm. Our team can help you explore the delivery options.'
+    deliveryDescription: 'Tell us what you are looking for and where you farm. Our team can help you explore the delivery options.',
+    contactIntro: 'Tell us what your farm needs. Product prices and delivery arrangements can be confirmed by our team.',
+    supportIntro: 'Tell us what you are working on and our team can help you explore suitable products.'
   };
 
   function parseJson<T>(key: string, fallback: T): T {
@@ -206,8 +222,16 @@ namespace BonnetCms {
       announcement: copy.announcement.trim().slice(0, 140),
       heroHeadline: copy.heroHeadline.trim().slice(0, 120),
       heroDescription: copy.heroDescription.trim().slice(0, 300),
+      shopIntro: copy.shopIntro.trim().slice(0, 400),
+      solutionsIntro: copy.solutionsIntro.trim().slice(0, 400),
+      aiBreedingDescription: copy.aiBreedingDescription.trim().slice(0, 400),
+      geneticsDescription: copy.geneticsDescription.trim().slice(0, 400),
+      veterinaryDescription: copy.veterinaryDescription.trim().slice(0, 400),
+      dairyDescription: copy.dairyDescription.trim().slice(0, 400),
       aboutStory: copy.aboutStory.trim().slice(0, 1500),
-      deliveryDescription: copy.deliveryDescription.trim().slice(0, 500)
+      deliveryDescription: copy.deliveryDescription.trim().slice(0, 500),
+      contactIntro: copy.contactIntro.trim().slice(0, 500),
+      supportIntro: copy.supportIntro.trim().slice(0, 500)
     };
     localStorage.setItem(copyKey, JSON.stringify(next));
   }

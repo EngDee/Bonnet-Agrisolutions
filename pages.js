@@ -5,10 +5,10 @@
     if (!root || !pageName)
         return;
     const categories = [
-        { page: 'ai-breeding', title: 'AI & breeding equipment', description: 'Equipment, storage tanks and accessories for artificial insemination work.', category: 'AI & Breeding' },
-        { page: 'genetics-semen', title: 'Genetics & semen', description: 'Conventional and sexed semen options for your breeding plans.', category: 'Genetics & Semen' },
-        { page: 'veterinary-supplies', title: 'Veterinary supplies', description: 'Practical veterinary tools and animal health supplies for farm routines.', category: 'Veterinary Equipment' },
-        { page: 'dairy-solutions', title: 'Dairy farm solutions', description: 'Udder care, hygiene and farm management supplies for dairy operations.', category: 'Dairy Farm Solutions' }
+        { page: 'ai-breeding', title: 'AI & breeding equipment', copyKey: 'aiBreedingDescription', category: 'AI & Breeding' },
+        { page: 'genetics-semen', title: 'Genetics & semen', copyKey: 'geneticsDescription', category: 'Genetics & Semen' },
+        { page: 'veterinary-supplies', title: 'Veterinary supplies', copyKey: 'veterinaryDescription', category: 'Veterinary Equipment' },
+        { page: 'dairy-solutions', title: 'Dairy farm solutions', copyKey: 'dairyDescription', category: 'Dairy Farm Solutions' }
     ];
     function esc(value) { return BonnetStore.escapeHtml(value); }
     function anchor(href, label, className = 'button button-green') {
@@ -39,8 +39,8 @@
             ? `<div class="product-grid page-product-grid">${products.map(productCard).join('')}</div>`
             : '<div class="page-empty"><h2>No products are listed here yet</h2><p>Contact our team and we can help you find the right option.</p><a class="button button-green" href="contact.html">Ask about this category</a></div>';
     }
-    function categoryTiles() {
-        return `<div class="page-category-grid">${categories.map((item, index) => `<a class="page-category-card" href="${item.page}.html"><span class="category-number">0${index + 1} / 04</span><span class="category-icon">✳</span><h2>${esc(item.title)}</h2><p>${esc(item.description)}</p><span class="text-link dark-link">Explore category ↗</span></a>`).join('')}</div>`;
+    function categoryTiles(copy) {
+        return `<div class="page-category-grid">${categories.map((item, index) => `<a class="page-category-card" href="${item.page}.html"><span class="category-number">0${index + 1} / 04</span><span class="category-icon">✳</span><h2>${esc(item.title)}</h2><p>${esc(copy[item.copyKey])}</p><span class="text-link dark-link">Explore category ↗</span></a>`).join('')}</div>`;
     }
     function textField(label, name, value = '', type = 'text', required = true) {
         return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${required ? 'required' : ''}></label>`;
@@ -60,17 +60,18 @@
     async function getCopy() { return BonnetCms.getSiteCopy(); }
     async function render() {
         const products = await BonnetCms.getPublicProducts();
+        const siteCopy = BonnetCms.getSiteCopy();
         const category = categories.find(item => item.page === pageName);
         let view;
         if (pageName === 'shop') {
-            view = { eyebrow: 'THE FARM SHOP', title: 'Find the right kit for your farm.', intro: 'Browse farm supplies by category. Product prices and availability are confirmed by our team.', content: productGrid(products) };
+            view = { eyebrow: 'THE FARM SHOP', title: 'Find the right kit for your farm.', intro: siteCopy.shopIntro, content: productGrid(products) };
         }
         else if (pageName === 'solutions') {
-            view = { eyebrow: 'WHAT YOUR FARM NEEDS', title: 'Solutions for every stage of the journey.', intro: 'Explore breeding, animal health and dairy care supplies for the work you do every day.', content: categoryTiles() };
+            view = { eyebrow: 'WHAT YOUR FARM NEEDS', title: 'Solutions for every stage of the journey.', intro: siteCopy.solutionsIntro, content: categoryTiles(siteCopy) };
         }
         else if (category) {
             const matches = products.filter(product => product.category === category.category);
-            view = { eyebrow: 'FARM SHOP · CATEGORY', title: category.title, intro: category.description, content: productGrid(matches) };
+            view = { eyebrow: 'FARM SHOP · CATEGORY', title: category.title, intro: siteCopy[category.copyKey], content: productGrid(matches) };
         }
         else if (pageName === 'product') {
             const product = products.find(item => item.id === new URLSearchParams(location.search).get('id'));
@@ -88,10 +89,10 @@
             view = { eyebrow: 'FROM OUR TEAM TO YOUR FARM', title: 'Delivery information', intro: copy.deliveryDescription, content: `<section class="page-feature"><h2>Check delivery for your location</h2><p>Share your county and the items you need. We will confirm the available delivery arrangement, cost and timing with you.</p>${anchor('contact.html', 'Ask about delivery')}</section>` };
         }
         else if (pageName === 'contact') {
-            view = { eyebrow: 'LET’S TALK FARMING', title: 'How can we help you grow?', intro: 'Tell us what your farm needs. Product prices and delivery arrangements can be confirmed by our team.', content: enquiryForm(false, products) };
+            view = { eyebrow: 'LET’S TALK FARMING', title: 'How can we help you grow?', intro: siteCopy.contactIntro, content: enquiryForm(false, products) };
         }
         else if (pageName === 'support') {
-            view = { eyebrow: 'PRODUCT SUPPORT', title: 'Help choosing the right farm supplies.', intro: 'Tell us what you are working on and our team can help you explore suitable products.', content: `<section class="page-feature"><h2>Share your question with us</h2><p>We can help with product information, category guidance and delivery questions. Product specifications are confirmed before purchase.</p>${anchor('contact.html', 'Contact product support')}</section>` };
+            view = { eyebrow: 'PRODUCT SUPPORT', title: 'Help choosing the right farm supplies.', intro: siteCopy.supportIntro, content: `<section class="page-feature"><h2>Share your question with us</h2><p>We can help with product information, category guidance and delivery questions. Product specifications are confirmed before purchase.</p>${anchor('contact.html', 'Contact product support')}</section>` };
         }
         else if (pageName === 'search') {
             view = { eyebrow: 'FIND WHAT YOU NEED', title: 'Search the farm shop', intro: 'Search products by name, category or description.', content: `<section class="page-search"><label for="page-search-input">Search products</label><input id="page-search-input" type="search" placeholder="Try breeding equipment or dairy care"><div id="page-search-results">${productGrid(products)}</div></section>` };
@@ -175,7 +176,7 @@
         const copy = BonnetCms.getSiteCopy();
         const records = session?.role === 'admin' ? BonnetCms.getAdminProducts() : [];
         const allProducts = await Promise.all(records.map(product => BonnetCms.resolveProductImage(product, product.imageKey)));
-        const panel = !session || session.role !== 'admin' ? roleGate('admin', 'Admin content manager') : `<div class="local-mode-notice">${esc(BonnetCms.localModeNotice)}</div><section class="cms-panel"><h2>Homepage and delivery copy</h2><p>Edit the words displayed on the public storefront.</p><form id="site-copy-form" class="page-form">${textField('Announcement strip', 'announcement', copy.announcement)}${textField('Homepage headline', 'heroHeadline', copy.heroHeadline)}<label>Homepage introduction<textarea name="heroDescription" rows="3" required>${esc(copy.heroDescription)}</textarea></label><label>About story<textarea name="aboutStory" rows="5" required>${esc(copy.aboutStory)}</textarea></label><label>Delivery information<textarea name="deliveryDescription" rows="3" required>${esc(copy.deliveryDescription)}</textarea></label><button class="button button-green" type="submit">Save storefront copy →</button><p class="form-status" role="status"></p></form></section><section class="cms-panel"><h2>Product catalogue</h2><p>Upload approved product details and photos. Prices remain quote-first until verified.</p>${productForm(true)}${cmsProductRows(allProducts)}</section>`;
+        const panel = !session || session.role !== 'admin' ? roleGate('admin', 'Admin content manager') : `<div class="local-mode-notice">${esc(BonnetCms.localModeNotice)}</div><section class="cms-panel"><h2>Page content</h2><p>Edit the public page introductions and category copy without changing code.</p><form id="site-copy-form" class="page-form">${textField('Announcement strip', 'announcement', copy.announcement)}${textField('Homepage headline', 'heroHeadline', copy.heroHeadline)}<label>Homepage introduction<textarea name="heroDescription" rows="3" required>${esc(copy.heroDescription)}</textarea></label><label>Shop introduction<textarea name="shopIntro" rows="3" required>${esc(copy.shopIntro)}</textarea></label><label>Solutions introduction<textarea name="solutionsIntro" rows="3" required>${esc(copy.solutionsIntro)}</textarea></label>${textField('AI & breeding category description', 'aiBreedingDescription', copy.aiBreedingDescription)}${textField('Genetics & semen category description', 'geneticsDescription', copy.geneticsDescription)}${textField('Veterinary category description', 'veterinaryDescription', copy.veterinaryDescription)}${textField('Dairy category description', 'dairyDescription', copy.dairyDescription)}<label>About story<textarea name="aboutStory" rows="5" required>${esc(copy.aboutStory)}</textarea></label><label>Delivery information<textarea name="deliveryDescription" rows="3" required>${esc(copy.deliveryDescription)}</textarea></label><label>Contact page introduction<textarea name="contactIntro" rows="3" required>${esc(copy.contactIntro)}</textarea></label><label>Support page introduction<textarea name="supportIntro" rows="3" required>${esc(copy.supportIntro)}</textarea></label><button class="button button-green" type="submit">Save page content →</button><p class="form-status" role="status"></p></form></section><section class="cms-panel"><h2>Product catalogue</h2><p>Upload approved product details and photos. Prices remain quote-first until verified.</p>${productForm(true)}${cmsProductRows(allProducts)}</section>`;
         return { eyebrow: 'ADMIN CMS', title: 'Manage storefront content', intro: 'Edit public copy and product information from this content manager.', content: panel };
     }
     async function renderCart(products) {
@@ -278,7 +279,7 @@
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             try {
-                BonnetCms.saveSiteCopy({ announcement: String(data.get('announcement') ?? ''), heroHeadline: String(data.get('heroHeadline') ?? ''), heroDescription: String(data.get('heroDescription') ?? ''), aboutStory: String(data.get('aboutStory') ?? ''), deliveryDescription: String(data.get('deliveryDescription') ?? '') });
+                BonnetCms.saveSiteCopy({ announcement: String(data.get('announcement') ?? ''), heroHeadline: String(data.get('heroHeadline') ?? ''), heroDescription: String(data.get('heroDescription') ?? ''), shopIntro: String(data.get('shopIntro') ?? ''), solutionsIntro: String(data.get('solutionsIntro') ?? ''), aiBreedingDescription: String(data.get('aiBreedingDescription') ?? ''), geneticsDescription: String(data.get('geneticsDescription') ?? ''), veterinaryDescription: String(data.get('veterinaryDescription') ?? ''), dairyDescription: String(data.get('dairyDescription') ?? ''), aboutStory: String(data.get('aboutStory') ?? ''), deliveryDescription: String(data.get('deliveryDescription') ?? ''), contactIntro: String(data.get('contactIntro') ?? ''), supportIntro: String(data.get('supportIntro') ?? '') });
                 const status = document.querySelector('#site-copy-form .form-status');
                 if (status)
                     status.textContent = 'Storefront copy saved in this browser.';
