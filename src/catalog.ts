@@ -10,15 +10,17 @@ namespace BonnetStore {
   export type CategoryFilter = Category | 'All';
 
   export interface Product {
-    readonly id: string;
-    readonly name: string;
-    readonly category: Category;
-    readonly description: string;
-    readonly image: string;
-    readonly tag: string;
+    id: string;
+    name: string;
+    category: Category;
+    description: string;
+    image: string;
+    tag: string;
+    sellerId?: string;
+    status?: 'draft' | 'published' | 'archived';
   }
 
-  export const products: readonly Product[] = [
+  export const products: Product[] = [
     { id: 'ai-kit', name: 'AI & breeding equipment', category: 'AI & Breeding', description: 'Equipment and accessories for artificial insemination work.', image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=900&q=82', tag: 'Breeding essentials' },
     { id: 'genetics', name: 'Genetics & semen', category: 'Genetics & Semen', description: 'Conventional and sexed semen options for your breeding plans.', image: 'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?auto=format&fit=crop&w=900&q=82', tag: 'Genetics' },
     { id: 'vet-tools', name: 'Veterinary equipment', category: 'Veterinary Equipment', description: 'Practical veterinary tools for routine farm care.', image: 'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?auto=format&fit=crop&w=900&q=82', tag: 'Animal health' },
