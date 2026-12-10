@@ -1,5 +1,7 @@
 "use strict";
 (() => {
+    if (document.body.dataset.page !== 'home')
+        return;
     const { products, escapeHtml } = BonnetStore;
     const required = (selector) => {
         const element = document.querySelector(selector);
@@ -31,7 +33,7 @@
             const stored = JSON.parse(localStorage.getItem(basketStorageKey) ?? '{}');
             if (!stored || typeof stored !== 'object' || Array.isArray(stored))
                 return {};
-            const validIds = new Set(products.map(product => product.id));
+            const validIds = new Set([...products.map(product => product.id), ...BonnetCms.getPublicProductIds()]);
             return Object.fromEntries(Object.entries(stored)
                 .filter(([id, quantity]) => validIds.has(id) && Number.isInteger(quantity) && Number(quantity) > 0)
                 .map(([id, quantity]) => [id, Math.min(Number(quantity), 99)]));
@@ -59,7 +61,7 @@
         const name = escapeHtml(product.name);
         return `<article class="product-card">
       <div class="product-image"><img src="${escapeHtml(product.image)}" alt="${name}" loading="lazy" /><span class="product-tag">${escapeHtml(product.tag)}</span></div>
-      <div class="product-info"><span class="product-category">${escapeHtml(product.category)}</span><h3>${name}</h3><p>${escapeHtml(product.description)}</p>
+    <div class="product-info"><span class="product-category">${escapeHtml(product.category)}</span><h3><a href="product.html?id=${encodeURIComponent(product.id)}">${name}</a></h3><p>${escapeHtml(product.description)}</p>
         <div class="product-bottom"><span class="quote-label">Request pricing</span><button class="add-button" data-add="${escapeHtml(product.id)}" aria-label="Add ${name} to enquiry basket" title="Add to enquiry basket">+</button></div>
       </div>
     </article>`;
@@ -155,16 +157,7 @@
         saveBasket();
         notify('Added to your enquiry basket');
     });
-    required('.cart-button').addEventListener('click', () => {
-        renderBasket();
-        openOverlay(basketOverlay);
-    });
     required('.basket-close').addEventListener('click', () => closeOverlay(basketOverlay));
-    required('.search-open').addEventListener('click', () => {
-        renderSearchResults();
-        openOverlay(searchOverlay);
-        searchInput.focus();
-    });
     required('.search-close').addEventListener('click', () => closeOverlay(searchOverlay));
     required('.continue-shopping').addEventListener('click', () => closeOverlay(basketOverlay));
     searchInput.addEventListener('input', () => {
@@ -245,5 +238,11 @@
     renderProducts();
     renderBasket();
     renderSearchResults();
+    BonnetCms.applyHomeCopy();
+    void BonnetCms.getPublicProducts().then(localProducts => {
+        products.splice(0, products.length, ...localProducts);
+        renderProducts();
+        renderBasket();
+    });
 })();
 

@@ -11,7 +11,13 @@ npm ci
 npm run build
 ```
 
-Then open `index.html` or serve the project directory with a local web server. The checked-in `app.js` is the compiled browser build, so the storefront still works without a build step after cloning.
+Then start the local server and open the address it prints:
+
+```sh
+npm run dev
+```
+
+Serving over one local origin keeps the multi-page preview and browser file storage working. The checked-in JavaScript files are the compiled browser build.
 
 ## Current storefront features
 
@@ -35,6 +41,16 @@ Product photography is currently loaded from Unsplash. Replace it with business-
 - `src/catalog.ts` contains the typed product catalogue and shared helpers.
 - `src/app.ts` contains typed storefront interactions.
 - `catalog.js` and `app.js` are generated browser scripts; rebuild them with `npm run build`.
+
+## Local CMS preview
+
+Open `sign-in.html` and choose the buyer, seller or admin preview role. The local workspaces let you:
+
+- Edit homepage and delivery copy, and create or update catalogue listings as an admin.
+- Add and manage seller product listings with image uploads.
+- Update a buyer profile and add local enquiry attachments.
+
+This preview stores text in browser local storage and files in IndexedDB on the current device and browser. Role selection is simulated and is not authentication or access control. Do not put real passwords, private customer information or confidential files into the local preview. Connect the application to Lovable with server-enforced roles and shared storage before production use.
 
 ## Collaboration
 

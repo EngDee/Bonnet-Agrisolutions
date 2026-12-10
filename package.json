@@ -4,7 +4,8 @@
   "private": true,
   "description": "TypeScript storefront for Bonnet Agrisolutions Limited",
   "scripts": {
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.json && node scripts/generate-pages.cjs",
+    "dev": "node scripts/serve.cjs",
     "check": "tsc --project tsconfig.json --noEmit"
   },
   "devDependencies": {

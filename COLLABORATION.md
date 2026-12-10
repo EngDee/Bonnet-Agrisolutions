@@ -26,6 +26,8 @@ Before integrating a change, check the affected pages and the full customer jour
 7. Keyboard use, labels, focus states, and readable contrast remain usable.
 8. No unverified prices, stock, delivery promises, reviews, contact details, payment claims, or product specifications are introduced.
 9. JavaScript syntax and the available project checks pass; summarize any checks that could not be run.
+10. Public navigation and primary calls to action lead to their own product, category, delivery, contact, support, search, basket or account page.
+11. Buyer, seller and admin local CMS workflows work, and every local preview screen explains that browser-only roles and uploads are not secure or shared.
 
 ## Integration
 
@@ -39,4 +41,5 @@ Use a pull request to review incoming work against this checklist. Resolve confl
 - Company story and approved policies
 - A real service to receive enquiries
 - Checkout, payment, inventory, or order-management configuration if online ordering is required
+- Lovable project connection, secure authentication, role-based database policies, shared media storage, and server-side role enforcement before using real accounts or customer data
 
