@@ -58,6 +58,10 @@
     return `<div class="page-category-grid">${categories.map((item, index) => `<a class="page-category-card" href="${item.page}.html"><span class="category-number">0${index + 1} / 04</span><span class="category-icon">✳</span><h2>${esc(item.title)}</h2><p>${esc(copy[item.copyKey])}</p><span class="text-link dark-link">Explore category ↗</span></a>`).join('')}</div>`;
   }
 
+  function shopControls(products: BonnetStore.Product[]): string {
+    return `<section class="shop-browser"><div class="page-shop-controls"><nav class="page-filter-links" aria-label="Product categories"><a class="selected" href="shop.html" aria-current="page">All products</a>${categories.map(item => `<a href="${item.page}.html">${esc(item.title)}</a>`).join('')}</nav><label class="page-sort-label">Sort by<select id="shop-sort"><option value="featured">Featured</option><option value="name">Name A–Z</option><option value="category">Category</option></select></label></div><div id="shop-results">${productGrid(products)}</div></section>`;
+  }
+
   function textField(label: string, name: string, value = '', type = 'text', required = true): string {
     return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${required ? 'required' : ''}></label>`;
   }
@@ -81,7 +85,7 @@
     let view: PageView;
 
     if (pageName === 'shop') {
-      view = { eyebrow: 'THE FARM SHOP', title: 'Find the right kit for your farm.', intro: siteCopy.shopIntro, content: productGrid(products) };
+      view = { eyebrow: 'THE FARM SHOP', title: 'Find the right kit for your farm.', intro: siteCopy.shopIntro, content: shopControls(products) };
     } else if (pageName === 'solutions') {
       view = { eyebrow: 'WHAT YOUR FARM NEEDS', title: 'Solutions for every stage of the journey.', intro: siteCopy.solutionsIntro, content: categoryTiles(siteCopy) };
     } else if (category) {
@@ -230,6 +234,17 @@
       const matches = products.filter(product => `${product.name} ${product.category} ${product.description}`.toLocaleLowerCase().includes(query));
       const results = document.querySelector<HTMLElement>('#page-search-results');
       if (results) results.innerHTML = productGrid(matches);
+      bindPageAddButtons(notify);
+    });
+
+    document.querySelector<HTMLSelectElement>('#shop-sort')?.addEventListener('change', async event => {
+      const select = event.currentTarget as HTMLSelectElement;
+      const products = await BonnetCms.getPublicProducts();
+      const sorted = [...products];
+      if (select.value === 'name') sorted.sort((left, right) => left.name.localeCompare(right.name));
+      if (select.value === 'category') sorted.sort((left, right) => left.category.localeCompare(right.category) || left.name.localeCompare(right.name));
+      const results = document.querySelector<HTMLElement>('#shop-results');
+      if (results) results.innerHTML = productGrid(sorted);
       bindPageAddButtons(notify);
     });
 
